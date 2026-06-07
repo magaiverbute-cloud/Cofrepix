@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Cofre PIX - Poupança Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e5a3a 0%, #0a3b24 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container principal estilo cofre */
+        .vault-card {
+            max-width: 550px;
+            width: 100%;
+            background: #FBF8F0;
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255,255,255,0.6);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: transform 0.2s ease;
+        }
+
+        .vault-card:hover {
+            transform: scale(1.01);
+        }
+
+        /* Cabeçalho com estilo cofre metálico */
+        .vault-header {
+            background: #2C2E3F;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,215,130,0.15) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            padding: 24px 28px;
+            text-align: center;
+            border-bottom: 4px solid #E9B741;
+        }
+
+        .vault-header h1 {
+            color: #FFE2A4;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px #00000030;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .vault-header h1 span {
+            background: #1F212E;
+            padding: 5px 12px;
+            border-radius: 60px;
+            font-size: 1rem;
+            color: #FFD966;
+            font-family: monospace;
+        }
+
+        .sub {
+            color: #CBC3A3;
+            margin-top: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        /* Área do saldo */
+        .balance-area {
+            background: #2C2E3F;
+            margin: 20px 20px 0 20px;
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: inset 0 1px 5px rgba(0,0,0,0.2), 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .balance-label {
+            color: #B9C3B0;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .balance-value {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #F9E0A0;
+            line-height: 1;
+            word-break: break-word;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .currency {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #FFE2A4;
+        }
+
+        .balance-value span:last-child {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #cfd8c5;
+        }
+
+        /* Conteúdo principal */
+        .vault-content {
+            padding: 20px 25px 30px;
+        }
+
+        /* Chave PIX fixa - único cadastro */
+        .pixkey-section {
+            background: #E9E2D0;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            border: 1px solid #DACFA8;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .pixkey-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: #2F4F2F;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .pixkey-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .pixkey-input-group input {
+            flex: 3;
+            min-width: 180px;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 60px;
+            background: white;
+            font-size: 1rem;
+            font-family: monospace;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #cfc8b0;
+            transition: all 0.2s;
+        }
+
+        .pixkey-input-group input:focus {
+            outline: none;
+            border-color: #E9B741;
+            box-shadow: 0 0 0 2px #ffe3a366;
+        }
+
+        .btn-setkey {
+            background: #4c6a3b;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn-setkey:hover {
+            background: #2f4d2d;
+            transform: scale(0.97);
+        }
+
+        .key-status {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            background: #D9D0B5;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: #2c3e2b;
+            font-weight: 500;
+        }
+
+        /* ações depositar e sacar */
+        .action-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .action-card {
+            flex: 1;
+            background: #FFFFFFE6;
+            border-radius: 28px;
+            padding: 18px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2d8c0;
+        }
+
+        .action-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: #2A5C3A;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #E9B741;
+            padding-left: 12px;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 36px;
+            border: 1px solid #ccc6ae;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #2C6E3C;
+            border: none;
+            padding: 12px;
+            border-radius: 44px;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary.outline {
+            background: #BA8B2C;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        /* transferir para outra chave (pix) */
+        .transfer-area {
+            background: #EDE5D2;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #d9cbac;
+        }
+
+        .transfer-area h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #3a2c1a;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .transfer-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .transfer-group input {
+            padding: 14px;
+            border-radius: 44px;
+            border: none;
+            background: white;
+            border: 1px solid #cfc29e;
+            font-size: 0.9rem;
+        }
+
+        .double-input {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .double-input input {
+            flex: 1;
+        }
+
+        .btn-transfer {
+            background: #8B5A2B;
+            margin-top: 8px;
+        }
+
+        .message-area {
+            background: #1f2a1bc9;
+            color: #FFECB3;
+            border-radius: 60px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        hr {
+            margin: 10px 0;
+            border-color: #ddcead;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 15px 10px 20px;
+            color: #9f926e;
+        }
+
+        @media (max-width: 520px) {
+            .vault-content {
+                padding: 16px;
+            }
+            .balance-value {
+                font-size: 2.5rem;
+            }
+            .action-grid {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="vault-card" id="app">
+    <div class="vault-header">
+        <h1>
+            🔒 COFRE PIX 
+            <span>💰 Poupança Segura</span>
+        </h1>
+        <div class="sub">Depósitos via Pix • Saques • Transferência simples</div>
+    </div>
+
+    <div class="balance-area">
+        <div class="balance-label">Saldo disponível</div>
+        <div class="balance-value">
+            <span class="currency">R$</span> 
+            <span id="saldoDisplay">0,00</span>
+        </div>
+    </div>
+
+    <div class="vault-content">
+        <!-- seção de cadastro da chave PIX (única, essencial) -->
+        <div class="pixkey-section">
+            <div class="pixkey-label">
+                🔑 Minha Chave PIX (cadastro obrigatório)
+            </div>
+            <div class="pixkey-input-group">
+                <input type="text" id="chavePixInput" placeholder="ex: email@exemplo.com  ou  +5511999999999" autocomplete="off">
+                <button class="btn-setkey" id="btnCadastrarChave">Cadastrar / Alterar</button>
+            </div>
+            <div id="chaveStatus" class="key-status">⚡ Nenhuma chave cadastrada ainda</div>
+            <div class="sub" style="margin-top: 8px; font-size: 0.7rem;">✔️ Apenas esta chave será usada para receber depósitos e identificar sua conta.</div>
+        </div>
+
+        <!-- Depósito e Saque (simulação PIX) -->
+        <div class="action-grid">
+            <div class="action-card">
+                <h3>📥 Depositar via PIX</h3>
+                <input type="number" id="depositoValor" class="amount-input" placeholder="Valor em R$" min="0.01" step="0.01">
+                <button class="btn-primary" id="btnDepositar">Simular Depósito PIX</button>
+                <div style="font-size: 0.7rem; margin-top: 8px; text-align: center;">*Depósito instantâneo na conta</div>
+            </div>
+            <div class="action-card">
+                <h3>💸 Sacar / Resgatar</h3>
+                <input type="number" id="saqueValor" class="amount-input" placeholder="Valor em R$" min="0.01" step="0.01">
+                <button class="btn-primary outline" id="btnSacar">Sacar (PIX para minha chave)</button>
+                <div style="font-size: 0.7rem; margin-top: 8px; text-align: center;">*Envia para sua própria chave cadastrada</div>
+            </div>
+        </div>
+
+        <!-- Transferência PIX para OUTRA chave (funcionalidade completa) -->
+        <div class="transfer-area">
+            <h3>🔄 Transferir via PIX para outra conta</h3>
+            <div class="transfer-group">
+                <input type="text" id="transferChaveDestino" placeholder="Chave PIX destino (email, telefone, CPF...)" autocomplete="off">
+                <div class="double-input">
+                    <input type="number" id="transferValor" placeholder="Valor R$" min="0.01" step="0.01">
+                </div>
+                <button class="btn-primary btn-transfer" id="btnTransferir">Enviar PIX ➡️</button>
+            </div>
+        </div>
+
+        <div id="mensagemGlobal" class="message-area">💡 Cadastre sua chave PIX para começar a usar o cofre.</div>
+    </div>
+    <footer>
+        Simulação de Cofre Digital • Transações PIX fictícias • Guarde seu dinheiro com segurança
+    </footer>
+</div>
+
+<script>
+    // ---------- ESTADO DO APLICATIVO ----------
+    // Chave PIX do usuário (única)
+    let minhaChavePix = localStorage.getItem('vault_chave_pix') || '';
+    // Saldo em centavos (inteiro para maior precisão)
+    let saldoCentavos = parseInt(localStorage.getItem('vault_saldo_centavos') || '0');
+
+    // Elementos DOM
+    const saldoSpan = document.getElementById('saldoDisplay');
+    const chavePixInput = document.getElementById('chavePixInput');
+    const btnCadastrarChave = document.getElementById('btnCadastrarChave');
+    const chaveStatusDiv = document.getElementById('chaveStatus');
+    const depositoValor = document.getElementById('depositoValor');
+    const btnDepositar = document.getElementById('btnDepositar');
+    const saqueValor = document.getElementById('saqueValor');
+    const btnSacar = document.getElementById('btnSacar');
+    const transferChaveDestino = document.getElementById('transferChaveDestino');
+    const transferValor = document.getElementById('transferValor');
+    const btnTransferir = document.getElementById('btnTransferir');
+    const mensagemDiv = document.getElementById('mensagemGlobal');
+
+    // Atualiza tela: saldo, chave, mensagens auxiliares
+    function atualizarInterface() {
+        // Atualiza saldo com duas casas
+        const saldoReais = (saldoCentavos / 100).toFixed(2);
+        saldoSpan.innerText = saldoReais.replace('.', ',');
+
+        // Atualiza visual da chave
+        if (minhaChavePix && minhaChavePix.trim() !== '') {
+            chaveStatusDiv.innerHTML = `✅ Chave PIX ativa: <strong>${escapeHtml(minhaChavePix)}</strong>  (usada para depósitos/saque)`;
+            chaveStatusDiv.style.background = "#CBE0B0";
+            chaveStatusDiv.style.color = "#1F4F1F";
+        } else {
+            chaveStatusDiv.innerHTML = `⚠️ Nenhuma chave cadastrada. Cadastre uma chave PIX para depositar e transferir.`;
+            chaveStatusDiv.style.background = "#F0D8A8";
+            chaveStatusDiv.style.color = "#5e3a1c";
+        }
+        // preencher input de chave atual caso exista
+        if (minhaChavePix) {
+            chavePixInput.value = minhaChavePix;
+        } else {
+            chavePixInput.value = '';
+        }
+        // Salvar sempre que alterar estado
+        localStorage.setItem('vault_saldo_centavos', saldoCentavos.toString());
+        localStorage.setItem('vault_chave_pix', minhaChavePix);
+    }
+
+    // Helper sanitização básica
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Exibir mensagem (sucesso/erro) com fade automático após 3.5s
+    let timeoutMsg = null;
+    function setMensagem(texto, isErro = false) {
+        if (timeoutMsg) clearTimeout(timeoutMsg);
+        mensagemDiv.innerHTML = isErro ? `❌ ${texto}` : `✅ ${texto}`;
+        mensagemDiv.style.background = isErro ? "#6b2e2ed9" : "#1f2a1bd9";
+        mensagemDiv.style.color = "#FFECB3";
+        timeoutMsg = setTimeout(() => {
+            if (mensagemDiv) {
+                mensagemDiv.innerHTML = "💡 Operação concluída ou aguarde ação.";
+                mensagemDiv.style.background = "#1f2a1bc9";
+            }
+        }, 3500);
+    }
+
+    // Valida se existe chave (obrigatório para qualquer movimentação)
+    function validarChaveCadastrada() {
+        if (!minhaChavePix || minhaChavePix.trim() === '') {
+            setMensagem("É necessário cadastrar sua chave PIX antes de qualquer depósito, saque ou transferência.", true);
+            return false;
+        }
+        return true;
+    }
+
+    // Converter valor monetário (string número) para centavos, retorna false se inválido
+    function valorParaCentavos(valorStr) {
+        if (!valorStr || valorStr === '') return false;
+        let numero = parseFloat(valorStr.toString().replace(',', '.'));
+        if (isNaN(numero) || numero <= 0) return false;
+        // limita 2 casas decimais
+        let centavos = Math.round(numero * 100);
+        if (centavos <= 0) return false;
+        return centavos;
+    }
+
+    // Depositar via PIX (simula recebimento na conta usando a chave cadastrada)
+    function realizarDeposito() {
+        if (!validarChaveCadastrada()) return;
+
+        const valorDigitado = depositoValor.value.trim();
+        const centavos = valorParaCentavos(valorDigitado);
+        if (centavos === false) {
+            setMensagem("Valor de depósito inválido. Digite um valor maior que zero (ex: 50,00).", true);
+            return;
+        }
+        // Depósito simples - adiciona saldo
+        saldoCentavos += centavos;
+        atualizarInterface();
+        setMensagem(`Depósito de R$ ${(centavos/100).toFixed(2)} recebido via PIX na chave ${minhaChavePix}. Saldo atualizado!`);
+        depositoValor.value = '';  // limpa campo
+    }
+
+    // Saque (Resgatar) => envia PIX para a própria chave cadastrada (simula saque para sua conta)
+    function realizarSaque() {
+        if (!validarChaveCadastrada()) return;
+
+        const valorDigitado = saqueValor.value.trim();
+        const centavos = valorParaCentavos(valorDigitado);
+        if (centavos === false) {
+            setMensagem("Valor de saque inválido. Informe um valor positivo.", true);
+            return;
+        }
+        if (centavos > saldoCentavos) {
+            setMensagem("Saldo insuficiente para realizar o saque.", true);
+            return;
+        }
+        // simula transferência PIX para a própria chave do usuário
+        saldoCentavos -= centavos;
+        atualizarInterface();
+        setMensagem(`Saque de R$ ${(centavos/100).toFixed(2)} realizado com sucesso! Valor enviado para sua chave PIX (${minhaChavePix}).`);
+        saqueValor.value = '';
+    }
+
+    // Transferência PIX para outra conta (chave destino)
+    function realizarTransferencia() {
+        if (!validarChaveCadastrada()) return;
+
+        const chaveDestino = transferChaveDestino.value.trim();
+        if (!chaveDestino) {
+            setMensagem("Informe a chave PIX de destino para realizar a transferência.", true);
+            return;
+        }
+        // não pode transferir para mesma chave? Vamos permitir mas avisar que é inútil? Melhor bloquear ou permitir mas aviso:
+        if (chaveDestino === minhaChavePix) {
+            setMensagem("Não é possível transferir para sua própria chave. Use o saque para resgatar.", true);
+            return;
+        }
+        const valorDigitado = transferValor.value.trim();
+        const centavos = valorParaCentavos(valorDigitado);
+        if (centavos === false) {
+            setMensagem("Valor de transferência inválido. Use números positivos.", true);
+            return;
+        }
+        if (centavos > saldoCentavos) {
+            setMensagem("Saldo insuficiente para essa transferência PIX.", true);
+            return;
+        }
+        // executa transferência
+        saldoCentavos -= centavos;
+        atualizarInterface();
+        setMensagem(`Transferência PIX de R$ ${(centavos/100).toFixed(2)} enviada para a chave ${escapeHtml(chaveDestino)} com sucesso!`);
+        // limpar campos de transferência
+        transferChaveDestino.value = '';
+        transferValor.value = '';
+    }
+
+    // Cadastrar / Alterar chave PIX (única identificação)
+    function cadastrarChavePix() {
+        let novaChave = chavePixInput.value.trim();
+        if (novaChave === "") {
+            setMensagem("Digite uma chave PIX válida (ex: email, telefone, CPF, CNPJ ou chave aleatória).", true);
+            return;
+        }
+        // validação simples: pelo menos 3 caracteres
+        if (novaChave.length < 3) {
+            setMensagem("A chave PIX deve ter pelo menos 3 caracteres.", true);
+            return;
+        }
+        // Se já existia saldo e trocar chave, não perdemos saldo, apenas alertamos
+        let msgAntiga = minhaChavePix ? `Chave alterada de "${minhaChavePix}" para "${novaChave}".` : `Chave PIX cadastrada com sucesso: ${novaChave}. Agora você pode depositar e transferir.`;
+        minhaChavePix = novaChave;
+        atualizarInterface();
+        setMensagem(msgAntiga);
+        // Se não houver saldo não há problemas. Alerta positivo.
+        if (saldoCentavos === 0) {
+            // apenas para informar
+        }
+    }
+
+    // Eventos
+    btnCadastrarChave.addEventListener('click', cadastrarChavePix);
+    btnDepositar.addEventListener('click', realizarDeposito);
+    btnSacar.addEventListener('click', realizarSaque);
+    btnTransferir.addEventListener('click', realizarTransferencia);
+
+    // Permitir pressionar Enter em alguns campos (apenas comodidade)
+    function setupEnterListeners() {
+        const inputs = [depositoValor, saqueValor, transferValor, transferChaveDestino];
+        inputs.forEach(input => {
+            if (input) {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (input === depositoValor) realizarDeposito();
+                        else if (input === saqueValor) realizarSaque();
+                        else if (input === transferValor || input === transferChaveDestino) realizarTransferencia();
+                    }
+                });
+            }
+        });
+        chavePixInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') cadastrarChavePix();
+        });
+    }
+
+    // Inicializar dados e exibir
+    function init() {
+        atualizarInterface();
+        setupEnterListeners();
+        if (!minhaChavePix) {
+            setMensagem("Bem-vindo! Cadastre sua chave PIX para começar a usar o cofre.");
+        } else {
+            setMensagem(`Cofre ativo. Chave: ${minhaChavePix}. Saldo atual: R$ ${(saldoCentavos/100).toFixed(2)}`);
+        }
+        // Preencher campo chave caso exista
+        if (minhaChavePix) chavePixInput.value = minhaChavePix;
+    }
+
+    init();
+</script>
+</body>
+</html>
